@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071426">
+  <title>Cybersecurity Department | Student Register</title>
+  <style>
+    :root {
+      --bg: #071426;
+      --panel: #10233d;
+      --panel-light: #152c49;
+      --text: #edf5ff;
+      --muted: #9eb1c9;
+      --accent: #36d6c3;
+      --accent-dark: #0e9f91;
+      --border: rgba(183, 210, 239, .15);
+      --danger: #ff7777;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(54,214,195,.13), transparent 28rem),
+        linear-gradient(145deg, #06101f, var(--bg) 55%, #0a1c31);
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 20px max(5%, calc((100% - 1100px)/2));
+      border-bottom: 1px solid var(--border); background: rgba(5,16,31,.65);
+    }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.3px; }
+    .brand-mark {
+      width:42px; height:42px; display:grid; place-items:center; border-radius:12px;
+      color:#06221f; background:var(--accent); font-size:22px;
+    }
+    .tag { color:var(--accent); font-size:12px; letter-spacing:1.5px; text-transform:uppercase; }
+    main { width:min(920px, 90%); margin:58px auto 70px; }
+    .hero { text-align:center; margin-bottom:34px; }
+    .eyebrow { color:var(--accent); font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:700; }
+    h1 { margin:12px 0; font-size:clamp(30px, 6vw, 48px); line-height:1.08; }
+    .hero p { max-width:620px; margin:0 auto; color:var(--muted); line-height:1.7; }
+    .panel {
+      padding:clamp(20px, 4vw, 34px); background:rgba(16,35,61,.92);
+      border:1px solid var(--border); border-radius:22px;
+      box-shadow:0 24px 70px rgba(0,0,0,.25);
+    }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+    h2 { margin:0; font-size:21px; }
+    .count { color:var(--accent); background:rgba(54,214,195,.1); padding:8px 12px; border-radius:30px; font-size:13px; }
+    label { display:block; margin-bottom:9px; color:#dce8f6; font-size:14px; font-weight:600; }
+    .entry { display:flex; gap:10px; }
+    input {
+      flex:1; min-width:0; padding:15px 16px; border-radius:11px;
+      border:1px solid var(--border); outline:none; background:#091a2e; color:var(--text); font-size:15px;
+    }
+    input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(54,214,195,.1); }
+    button {
+      border:0; border-radius:11px; padding:13px 17px; font-weight:700;
+      cursor:pointer; transition:transform .15s, opacity .15s; font-size:14px;
+    }
+    button:hover { transform:translateY(-1px); }
+    button:active { transform:translateY(0); }
+    .primary { background:var(--accent); color:#05221f; }
+    .secondary { background:var(--panel-light); color:var(--text); border:1px solid var(--border); }
+    .danger { color:#ffaaaa; background:rgba(255,119,119,.1); border:1px solid rgba(255,119,119,.2); }
+    .hint { color:var(--muted); font-size:12px; margin:10px 0 0; }
+    .list-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:30px 0 13px; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; }
+    .student-list { list-style:none; padding:0; margin:0; display:grid; gap:9px; }
+    .student-list li {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:13px 14px; background:#0a1b30; border:1px solid var(--border); border-radius:11px;
+    }
+    .student-name { overflow-wrap:anywhere; }
+    .student-number { color:var(--muted); font-size:12px; margin-right:10px; }
+    .remove { padding:7px 10px; color:#ffaaaa; background:transparent; border:1px solid rgba(255,119,119,.25); }
+    .empty { color:var(--muted); text-align:center; padding:26px 12px; border:1px dashed var(--border); border-radius:12px; }
+    .notice { min-height:20px; margin-top:14px; color:var(--accent); font-size:13px; }
+    footer { text-align:center; color:#7188a4; font-size:12px; margin-top:26px; line-height:1.7; }
+    @media (max-width:560px) {
+      .topbar { padding:15px 5%; }
+      .tag { display:none; }
+      main { margin-top:38px; }
+      .entry { flex-direction:column; }
+      .entry button { width:100%; }
+      .list-heading { align-items:flex-start; flex-direction:column; }
+      .actions button { flex:1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">⌘</div><span>CYBERSECURITY DEPARTMENT</span></div>
+    <span class="tag">Student register</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Department directory</div>
+      <h1>Cybersecurity Student Register</h1>
+      <p>Welcome. Add your name to the department list and help us keep an organised record of cybersecurity students.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Register your name</h2>
+        <span class="count" id="count">0 students</span>
+      </div>
+
+      <form id="studentForm">
+        <label for="studentName">Full name</label>
+        <div class="entry">
+          <input id="studentName" type="text" maxlength="90" placeholder="Enter your full name" autocomplete="name" required>
+          <button class="primary" type="submit">+ Add name</button>
+        </div>
+        <p class="hint">Please use your correct name. Duplicate names are not added.</p>
+      </form>
+
+      <div class="list-heading">
+        <h2>Registered students</h2>
+        <div class="actions">
+          <button class="secondary" id="copyBtn" type="button">Copy names</button>
+          <button class="primary" id="downloadBtn" type="button">Download .txt</button>
+        </div>
+      </div>
+
+      <ul class="student-list" id="studentList" aria-live="polite"></ul>
+      <div class="notice" id="notice" role="status"></div>
+    </section>
+
+    <footer>
+      Cybersecurity Department · Student Directory<br>
+      This version saves names in this browser on this device.
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "cybersecurityDepartmentStudents";
+    const form = document.getElementById("studentForm");
+    const nameInput = document.getElementById("studentName");
+    const list = document.getElementById("studentList");
+    const count = document.getElementById("count");
+    const notice = document.getElementById("notice");
+
+    let students = [];
+    try {
+      students = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!Array.isArray(students)) students = [];
+    } catch {
+      students = [];
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    function showNotice(message) {
+      notice.textContent = message;
+    }
+
+    function renderStudents() {
+      list.replaceChildren();
+      count.textContent = `${students.length} ${students.length === 1 ? "student" : "students"}`;
+
+      if (students.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No names added yet. Be the first to register.";
+        list.appendChild(empty);
+        return;
+      }
+
+      students.forEach((student, index) => {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        name.className = "student-name";
+
+        const number = document.createElement("span");
+        number.className = "student-number";
+        number.textContent = `${String(index + 1).padStart(2, "0")}.`;
+
+        const nameText = document.createElement("span");
+        nameText.textContent = student;
+        name.append(number, nameText);
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "remove";
+        removeButton.type = "button";
+        removeButton.textContent = "Remove";
+        removeButton.setAttribute("aria-label", `Remove ${student}`);
+        removeButton.addEventListener("click", () => {
+          students.splice(index, 1);
+          saveStudents();
+          renderStudents();
+          showNotice("Name removed.");
+        });
+
+        item.append(name, removeButton);
+        list.appendChild(item);
+      });
+    }
+
+    function getTextFileContent() {
+      return [
+        "CYBERSECURITY DEPARTMENT",
+        "STUDENT REGISTER",
+        "========================",
+        "",
+        ...students.map((name, index) => `${index + 1}. ${name}`),
+        "",
+        `Total students: ${students.length}`
+      ].join("\\n");
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim().replace(/\\s+/g, " ");
+      if (!name) {
+        showNotice("Please enter your full name.");
+        return;
+      }
+
+      const duplicate = students.some(existing => existing.toLowerCase() === name.toLowerCase());
+      if (duplicate) {
+        showNotice("That name is already on the list.");
+        return;
+      }
+
+      students.push(name);
+      saveStudents();
+      renderStudents();
+      nameInput.value = "";
+      nameInput.focus();
+      showNotice("Your name has been added.");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (students.length === 0) {
+        showNotice("Add at least one name before copying.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(getTextFileContent());
+        showNotice("Student list copied. You can paste it into a text file.");
+      } catch {
+        showNotice("Copy is unavailable in this browser. Use Download .txt instead.");
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      if (students.length === 0) {
+        showNotice("Add at least one name before downloading.");
+        return;
+      }
+      const blob = new Blob([getTextFileContent()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "cybersecurity-student-register.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showNotice("Your text file is ready.");
+    });
+
+    renderStudents();
+  </script>
+</body>
+</html>
