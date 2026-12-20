@@ -3,7 +3,7 @@
     "cybersecurity_students": {
       ".read": "auth != null && auth.token.email === 'michaelweb030@gmail.com' && auth.token.email_verified === true",
       "$matricKey": {
-        ".write": "auth != null && ((!data.exists() && newData.exists() && auth.token.email == null) || (auth.token.email === 'michaelweb030@gmail.com' && auth.token.email_verified === true))",
+        ".write": "auth != null && ((!data.exists() && newData.exists() && auth.token.firebase.sign_in_provider === 'anonymous') || (auth.token.email === 'michaelweb030@gmail.com' && auth.token.email_verified === true))",
         ".validate": "newData.hasChildren(['name','matric','createdAt'])",
         "name": {
           ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 90"
@@ -21,7 +21,7 @@
     },
     "public_count": {
       ".read": true,
-      ".write": "auth != null && newData.isNumber() && newData.val() === data.val() + 1"
+      ".write": "auth != null && newData.isNumber() && ((auth.token.email === 'michaelweb030@gmail.com' && auth.token.email_verified === true) || (auth.token.firebase.sign_in_provider === 'anonymous' && newData.val() === (data.exists() ? data.val() : 0) + 1))"
     }
   }
 }

@@ -135,6 +135,7 @@ security rules. Verify your email before accessing the register.
 <div class="row">
 <button id="copyBtn" class="secondary">Copy records</button>
 <button id="csvBtn">Export CSV</button>
+<button id="syncBtn" class="secondary">Sync public count</button>
 </div>
 
 <div class="tablewrap" style="margin-top:18px">
@@ -161,7 +162,7 @@ security rules. Verify your email before accessing the register.
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
-import {getDatabase,ref,get}
+import {getDatabase,ref,get,set}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 import {
@@ -469,6 +470,17 @@ await navigator.clipboard.writeText(textContent());
 note(adminNotice, "Records copied.");
 } catch {
 note(adminNotice, "Clipboard access unavailable.", true);
+}
+});
+
+// RECONCILE PUBLIC COUNT (admin-only write)
+document.getElementById("syncBtn").addEventListener("click", async () => {
+try {
+await load();
+await set(ref(db, "public_count"), students.length);
+note(adminNotice, `Public count set to ${students.length}.`);
+} catch (e) {
+note(adminNotice, "Could not sync count: " + e.message, true);
 }
 });
 

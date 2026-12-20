@@ -29,7 +29,7 @@ button{border:0;border-radius:11px;padding:14px 18px;font-weight:700;cursor:poin
 <footer>Cybersecurity Department · Private student registration</footer></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getDatabase,ref,set,get,runTransaction,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import {getDatabase,ref,set,runTransaction,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAF7q176rxAoCFqhH0Djquhu0MphaUMLyQ",
@@ -50,11 +50,29 @@ form.addEventListener("submit",async e=>{e.preventDefault();if(!ready||!auth.cur
 const name=nameEl.value.trim().replace(/\s+/g," "),matric=matricEl.value.trim().toUpperCase().replace(/\s+/g," "),key=keyFor(matric);
 if(name.length<3)return msg("Enter your full name.",true);if(matric.length<4||key.length<4)return msg("Enter a valid matriculation number.",true);
 btn.disabled=true;
-try{const studentRef=ref(db,"cybersecurity_students/"+key),existing=await get(studentRef);if(existing.exists())throw new Error("This matriculation number has already been registered.");
-await set(studentRef,{name,matric,createdAt:Date.now()});
-try{await runTransaction(ref(db,"public_count"),v=>(Number(v)||0)+1);}catch(counterError){console.warn("Registration saved but count update failed",counterError)}
-form.reset();msg("Registration submitted successfully. Your details are private.");}
-catch(err){msg(err.message||"Registration failed. Please try again.",true)}finally{btn.disabled=false}
+const studentRef=ref(db,"cybersecurity_students/"+key);
+try{
+  await set(studentRef,{name,matric,createdAt:Date.now()});
+}catch(err){
+  const c=String(err&&err.code||"").toLowerCase(),m=String(err&&err.message||"").toLowerCase();
+  if(c.includes("permission")||m.includes("permission_denied")){
+    // Public users cannot read records, so a denied create-only write means the key already exists
+    // (or rules/auth are misconfigured). Auth is confirmed above, so duplicate is the likely cause.
+    msg("This matriculation number appears to be registered already. If you have not registered before, contact the department.",true);
+  }else if(c.includes("network")||m.includes("network")||!navigator.onLine){
+    msg("Connection problem. Check your internet and try again.",true);
+  }else if(c.includes("auth")){
+    msg("Authentication failed. Refresh the page and try again.",true);
+  }else{
+    msg("Unexpected error. Please try again.",true);console.error(err);
+  }
+  btn.disabled=false;return;
+}
+// Record created: bump the public counter once. Failure here never undoes the registration;
+// the administrator's Reconcile button corrects any drift.
+try{await runTransaction(ref(db,"public_count"),v=>(Number(v)||0)+1);}
+catch(counterError){console.warn("Registration saved but count update failed",counterError)}
+form.reset();msg("Registration submitted successfully. Your details are private.");btn.disabled=false;
 });
 boot();
 </script></body></html>
