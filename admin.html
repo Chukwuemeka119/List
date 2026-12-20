@@ -18,6 +18,11 @@ const firebaseConfig = {
   messagingSenderId: "494046387333",
   appId: "1:494046387333:web:44ef67eeac8e40e4f19dec"
 };
+  import { sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+await sendEmailVerification(auth.currentUser);
+
+alert("Verification email sent!");
 const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app);
 const loginPanel=document.getElementById("loginPanel"),dash=document.getElementById("dashboard"),loginNotice=document.getElementById("loginNotice"),adminNotice=document.getElementById("adminNotice"),recordsEl=document.getElementById("records"),searchEl=document.getElementById("search");
 let students=[];
