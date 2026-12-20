@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "cybersecurity_students": {
+      ".read": "auth != null && auth.token.email === 'michaelweb030@gmail.com' && auth.token.email_verified === true",
+      "$matricKey": {
+        ".write": "auth != null && ((!data.exists() && newData.exists() && auth.token.email == null) || (auth.token.email === 'michaelweb030@gmail.com' && auth.token.email_verified === true))",
+        ".validate": "newData.hasChildren(['name','matric','createdAt'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 90"
+        },
+        "matric": {
+          ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 40"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "public_count": {
+      ".read": true,
+      ".write": "auth != null && newData.isNumber() && newData.val() === data.val() + 1"
+    }
+  }
+}
