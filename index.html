@@ -17,18 +17,18 @@ button{border:0;border-radius:11px;padding:14px 18px;font-weight:700;cursor:poin
 </style></head><body>
 <header>
 <div class="brand"><div class="mark">⌘</div><span>CYBERSECURITY DEPARTMENT</span></div><span class="tag">Student registration</span></header>
-<main><section class="hero"><div style="text-align:center;margin:0 0 28px;font-size:12px;color:#7188a4;letter-spacing:.5px">
-  Built by <a href="https://ln.run/Cgu98" target="_blank" rel="noopener" style="color:#36d6c3;text-decoration:none;font-weight:700">Michael Web™</a></div><div class="eyebrow">Department registration</div><h1>Cybersecurity Student Register</h1><p>Submit your correct full name and matriculation number to register with the department.</p></section>
+<main><section class="hero"><div class="eyebrow">Department registration</div><h1>Cybersecurity Student Register</h1><p>Submit your correct full name and matriculation number to register with the department.</p></section>
 <section class="panel"><div class="panel-head"><h2>Register your details</h2><span class="count" id="count">Loading total…</span></div>
 <form id="studentForm">
 <label for="studentName">Full name</label><input id="studentName" type="text" maxlength="90" autocomplete="name" placeholder="Enter your full name" required>
-<label for="matric">Matriculation number</label><input id="matric" type="text" maxlength="40" autocapitalize="characters" placeholder="Enter your matriculation number" required>
-<p class="hint">Check your details carefully before submitting. Each matriculation number can be registered only once.</p>
+<label for="matric">Matriculation number</label><input id="matric" type="text" maxlength="20" autocapitalize="characters" inputmode="text" placeholder="e.g. 2026/1/000000CS" pattern="\d{4}/\d{1,2}/\d{6}[A-Za-z]{2}" title="Format: YYYY/N/NNNNNNCS" required>
+<p class="hint">Use the format 2026/1/000000CS. Check your details carefully before submitting. Each matriculation number can be registered only once.</p>
 <button class="primary" id="submitBtn" type="submit" disabled>Submit registration</button>
 </form><div class="notice" id="notice" role="status"></div>
 <div class="privacy"><strong>Privacy notice:</strong> The complete student register is private and is not displayed on this page. Only the total number of successful registrations is shown. Your details are accessible only to the authorized administrator.</div>
 <p class="hint" id="connection">Connecting to registration service…</p></section>
-<footer>Cybersecurity Department · Private student registration</footer><div style="text-align:center;margin:0 0 28px;font-size:12px;color:#7188a4;letter-spacing:.5px">
+<footer>Cybersecurity Department · Private student registration</footer>
+<div style="text-align:center;margin:0 0 28px;font-size:12px;color:#7188a4;letter-spacing:.5px">
   Built by <a href="https://ln.run/Cgu98" target="_blank" rel="noopener" style="color:#36d6c3;text-decoration:none;font-weight:700">Michael Web™</a>
 </div></main>
 <script type="module">
@@ -47,12 +47,14 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app);
 const form=document.getElementById("studentForm"),nameEl=document.getElementById("studentName"),matricEl=document.getElementById("matric"),btn=document.getElementById("submitBtn"),notice=document.getElementById("notice"),countEl=document.getElementById("count"),connection=document.getElementById("connection");
 let ready=false;
+const matricRe=/^\d{4}\/\d{1,2}\/\d{6}[A-Z]{2}$/;
 function msg(t,bad=false){notice.textContent=t;notice.style.color=bad?"#ff9292":"var(--accent)"}
 function keyFor(v){return v.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"-").replace(/-+/g,"-")}
 async function boot(){try{await signInAnonymously(auth);ready=true;btn.disabled=false;connection.textContent="Registration service connected.";onValue(ref(db,"public_count"),s=>{const n=Number(s.val()||0);countEl.textContent=`${n} ${n===1?"registration":"registrations"}`},()=>{countEl.textContent="Count unavailable"});}catch(e){connection.textContent="Registration service is not available. Please contact the department.";msg("Firebase setup is incomplete. Ask the administrator to enable Anonymous sign-in and publish the database rules.",true);console.error(e)}}
 form.addEventListener("submit",async e=>{e.preventDefault();if(!ready||!auth.currentUser)return msg("Please wait for the registration service to connect.",true);
-const name=nameEl.value.trim().replace(/\s+/g," "),matric=matricEl.value.trim().toUpperCase().replace(/\s+/g," "),key=keyFor(matric);
-if(name.length<3)return msg("Enter your full name.",true);if(matric.length<4||key.length<4)return msg("Enter a valid matriculation number.",true);
+const name=nameEl.value.trim().replace(/\s+/g," "),matric=matricEl.value.trim().toUpperCase().replace(/\s+/g,""),key=keyFor(matric);
+if(name.length<3)return msg("Enter your full name.",true);
+if(!matricRe.test(matric))return msg("Matriculation number must be in this format: 2026/1/000000CS",true);
 btn.disabled=true;
 const studentRef=ref(db,"cybersecurity_students/"+key);
 try{
@@ -73,7 +75,7 @@ try{
   btn.disabled=false;return;
 }
 // Record created: bump the public counter once. Failure here never undoes the registration;
-// the administrator's Reconcile button corrects any drift.
+// the administrator's Sync public count button corrects any drift.
 try{await runTransaction(ref(db,"public_count"),v=>(Number(v)||0)+1);}
 catch(counterError){console.warn("Registration saved but count update failed",counterError)}
 form.reset();msg("Registration submitted successfully. Your details are private.");btn.disabled=false;
