@@ -210,4 +210,58 @@ if(!reduce){
 }
 
 /* ---------- button ripple ---------- */
-btn.addEventListener("pointerdown",e=>{if(btn.disabled)return;const r=btn.getBoundingClientRect(),s=document.createElement("span");s.className="
+btn.addEventListener("pointerdown",e=>{if(btn.disabled)return;const r=btn.getBoundingClientRect(),s=document.createElement("span");s.className="ripple";const sz=Math.max(r.width,r.height)/2;s.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;btn.appendChild(s);setTimeout(()=>s.remove(),620)});
+
+/* ---------- confetti ---------- */
+const cv=$("confetti"),cctx=cv.getContext("2d");
+function confetti(){
+  if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;
+  const cols=[colAcc,"#ffd166","#ef476f","#4ade80","#ffffff","#74c0fc"],ps=Array.from({length:110},()=>({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.62,vx:(Math.random()-.5)*11,vy:-Math.random()*13-4,w:Math.random()*8+4,h:Math.random()*5+3,rot:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)],life:0}));
+  (function frame(){cctx.clearRect(0,0,cv.width,cv.height);let alive=0;
+    for(const p of ps){p.life++;p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;if(p.y<cv.height+20&&p.life<150){alive++;cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot);cctx.globalAlpha=Math.max(0,1-p.life/150);cctx.fillStyle=p.c;cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cctx.restore()}}
+    if(alive)requestAnimationFrame(frame);else cctx.clearRect(0,0,cv.width,cv.height)})();
+}
+
+/* ---------- connection status ---------- */
+function setConn(ok,text){liveDot.classList.toggle("off",!ok);connText.textContent=text}
+addEventListener("offline",()=>{setConn(false,"You are offline. Reconnect to register.");toast("You're offline","bad")});
+addEventListener("online",()=>{if(ready){setConn(true,"Registration service connected.");toast("Back online","good")}});
+
+/* ---------- Firebase boot (unchanged logic) ---------- */
+async function boot(){try{await signInAnonymously(auth);ready=true;btn.disabled=false;setConn(true,"Registration service connected.");onValue(ref(db,"public_count"),s=>{animateCount(Number(s.val()||0))},()=>{countNum.textContent="Count unavailable";countLabel.textContent=""});}catch(e){setConn(false,"Registration service is not available. Please contact the department.");msg("Firebase setup is incomplete. Ask the administrator to enable Anonymous sign-in and publish the database rules.",true);console.error(e)}}
+
+/* ---------- submit (registration logic unchanged) ---------- */
+form.addEventListener("submit",async e=>{e.preventDefault();if(!ready||!auth.currentUser)return msg("Please wait for the registration service to connect.",true);
+const name=nameEl.value.trim().replace(/\s+/g," "),matric=matricClean(),key=keyFor(matric);
+if(name.length<3)return msg("Enter your full name.",true);
+if(!matricRe.test(matric))return msg("Matriculation number must be in this format: 2026/1/000000CS",true);
+btn.disabled=true;btn.classList.add("loading");
+const studentRef=ref(db,"cybersecurity_students/"+key);
+try{
+  await set(studentRef,{name,matric,createdAt:Date.now()});
+}catch(err){
+  const c=String(err&&err.code||"").toLowerCase(),m=String(err&&err.message||"").toLowerCase();
+  if(c.includes("permission")||m.includes("permission_denied")){
+    // Public users cannot read records, so a denied create-only write means the key already exists
+    // (or rules/auth are misconfigured). Auth is confirmed above, so duplicate is the likely cause.
+    msg("This matriculation number appears to be registered already. If you have not registered before, contact the department.",true);
+  }else if(c.includes("network")||m.includes("network")||!navigator.onLine){
+    msg("Connection problem. Check your internet and try again.",true);
+  }else if(c.includes("auth")){
+    msg("Authentication failed. Refresh the page and try again.",true);
+  }else{
+    msg("Unexpected error. Please try again.",true);console.error(err);
+  }
+  btn.classList.remove("loading");btn.disabled=false;return;
+}
+// Record created: bump the public counter once. Failure here never undoes the registration;
+// the administrator's Sync public count button corrects any drift.
+try{await runTransaction(ref(db,"public_count"),v=>(Number(v)||0)+1);}
+catch(counterError){console.warn("Registration saved but count update failed",counterError)}
+form.reset();updateUI();btn.classList.remove("loading");
+msg("Registration submitted successfully. Your details are private.");confetti();btn.disabled=false;
+});
+
+/* ---------- init ---------- */
+setTheme(load("theme")||"dark");resize();setFx(fx);updateUI();boot();
+</script></body></html>
