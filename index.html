@@ -213,376 +213,6 @@ btn.addEventListener("pointerdown",e=>{if(btn.disabled)return;const r=btn.getBou
 const cv=$("confetti"),cctx=cv.getContext("2d");
 function confetti(){
   if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;
-  const cith the department.</p></section>
-<section class="panel reveal d2" id="panel"><div class="progress"><i id="bar"></i></div>
-<div class="panel-head"><h2>Register your details</h2><span class="count" id="count"><span id="countNum">Loading total…</span><span id="countLabel"></span></span></div>
-<form id="studentForm" novalidate>
-<label for="studentName">Full name <span class="meta"><span id="nameCount">0/90</span><span class="tickmark" id="nameTick">✓</span></span></label>
-<input id="studentName" type="text" maxlength="90" autocomplete="name" placeholder="Enter your full name" required>
-<label for="matric">Matriculation number <span class="meta"><span class="tickmark" id="matricTick">✓</span></span></label>
-<input id="matric" type="text" maxlength="20" autocapitalize="characters" autocomplete="off" inputmode="text" placeholder="e.g. 2026/1/000000CS" title="Format: YYYY/N/NNNNNNCS" required>
-<p class="status" id="matricStatus">Format: 2026/1/000000CS. Slashes are added for you.</p>
-<p class="hint">Check your details carefully before submitting. Each matriculation number can be registered only once.</p>
-<button class="primary" id="submitBtn" type="submit" disabled>Submit registration 🎁</button>
-</form><div class="notice" id="notice" role="status" aria-live="polite"></div>
-<div class="privacy"><strong>Privacy notice:</strong> The complete student register is private and is not displayed on this page. Only the total number of successful registrations is shown. Your details are accessible only to the authorized administrator.</div>
-<p class="hint" id="connection"><span class="live off" id="liveDot"></span><span id="connText">Connecting to registration service…</span></p></section>
-<footer class="reveal d3">Cybersecurity Department · Private student registration<br>🎅 Merry Christmas &amp; Happy New Year from all of us ❄️</footer>
-<div class="reveal d4" style="text-align:center;margin:0 0 28px;font-size:12px;color:#7188a4;letter-spacing:.5px">
-  Built by <a href="https://ln.run/Cgu98" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700">Michael Web™</a>
-</div></main>
-<div id="toasts"></div>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAF7q176rxAoCFqhH0Djquhu0MphaUMLyQ",
-  authDomain: "pos-store-29e58.firebaseapp.com",
-  databaseURL: "https://pos-store-29e58-default-rtdb.firebaseio.com",
-  projectId: "pos-store-29e58",
-  storageBucket: "pos-store-29e58.firebasestorage.app",
-  messagingSenderId: "494046387333",
-  appId: "1:494046387333:web:44ef67eeac8e40e4f19dec"
-};
-let app,db,auth,fb={};
-const $=id=>document.getElementById(id);
-const form=$("studentForm"),nameEl=$("studentName"),matricEl=$("matric"),btn=$("submitBtn"),notice=$("notice"),countEl=$("count"),countNum=$("countNum"),countLabel=$("countLabel"),connText=$("connText"),liveDot=$("liveDot"),panel=$("panel"),bar=$("bar"),matricStatus=$("matricStatus"),nameCount=$("nameCount"),nameTick=$("nameTick"),matricTick=$("matricTick");
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let ready=false;
-const matricRe=/^\d{4}\/\d{1,2}\/\d{6}[A-Z]{2}$/;
-
-/* ---------- helpers ---------- */
-function keyFor(v){return v.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"-").replace(/-+/g,"-")}
-function toast(text,type=""){const t=document.createElement("div");t.className="toast "+type;t.textContent=text;$("toasts").appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),320)},3800)}
-function shake(){form.classList.remove("shake");void form.offsetWidth;form.classList.add("shake")}
-function msg(t,bad=false){notice.textContent=t;notice.style.color=bad?"var(--danger)":"var(--accent)";toast(t,bad?"bad":"good");if(bad)shake()}
-function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
-
-/* ---------- theme ---------- */
-const themeBtn=$("themeBtn");
-function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="dark"?"☾":"☀";document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#0a1a14":"#f4f8fc";store("xmas_theme",t);readColors()}
-themeBtn.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-
-/* ---------- snow background: snow / blizzard / off ---------- */
-const bg=$("bgfx"),bctx=bg.getContext("2d"),fxOrder=["snow","blizzard","off"],fxIcons={snow:"❄",blizzard:"❅",off:"○"};
-let W=0,H=0,dpr=Math.min(devicePixelRatio||1,1.5),fx=load("xmas_fx"),colFlake="#ffffff",flakes=[],ptr={x:-999,y:-999},raf=0;
-if(!fxOrder.includes(fx))fx="snow";
-function readColors(){colFlake=getComputedStyle(document.documentElement).getPropertyValue("--flake").trim()||"#fff"}
-function makeFlakes(){const base=W<600?70:140,n=fx==="blizzard"?base*2:base;flakes=Array.from({length:n},()=>{const r=Math.random()*2.8+.8;return{x:Math.random()*W,y:Math.random()*H,r,vy:.5+r*.45,ph:Math.random()*6.28}})}
-function resize(){W=innerWidth;H=innerHeight;bg.width=W*dpr;bg.height=H*dpr;bctx.setTransform(dpr,0,0,dpr,0,0);makeFlakes()}
-addEventListener("resize",resize);
-addEventListener("pointermove",e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
-function drawSnow(t){bctx.clearRect(0,0,W,H);const storm=fx==="blizzard",wind=storm?1.6:0,sp=storm?1.9:1;bctx.fillStyle=colFlake;
-for(const f of flakes){f.y+=f.vy*sp;f.x+=Math.sin(t/1100+f.ph)*.45+wind;
-const dx=f.x-ptr.x,dy=f.y-ptr.y,d=Math.hypot(dx,dy);if(d<110&&d>0)f.x+=dx/d*2;
-if(f.y>H+5){f.y=-5;f.x=Math.random()*W}if(f.x>W+5)f.x=-5;if(f.x<-5)f.x=W+5;
-bctx.globalAlpha=Math.min(1,.35+f.r*.2);bctx.beginPath();bctx.arc(f.x,f.y,f.r,0,6.283);bctx.fill()}
-bctx.globalAlpha=1}
-function loop(t){raf=requestAnimationFrame(loop);if(document.hidden)return;drawSnow(t)}
-const fxBtn=$("fxBtn");
-function setFx(m){fx=m;store("xmas_fx",m);fxBtn.textContent=fxIcons[m];cancelAnimationFrame(raf);bctx.clearRect(0,0,W,H);readColors();makeFlakes();if(m!=="off"&&!reduce)raf=requestAnimationFrame(loop)}
-fxBtn.addEventListener("click",()=>{const m=fxOrder[(fxOrder.indexOf(fx)+1)%3];setFx(m);toast(m==="off"?"Snow off":"Weather: "+m+" ❄️")});
-
-/* ---------- twinkling string lights ---------- */
-(function lights(){const box=$("lights"),cols=["#ff4d5e","#ffd166","#4ade80","#74c0fc","#ff8fe3"];const n=Math.ceil(innerWidth/34);for(let i=0;i<n;i++){const b=document.createElement("i");b.style.setProperty("--c",cols[i%cols.length]);b.style.animationDelay=(i%7)*.22+"s";box.appendChild(b)}})();
-
-/* ---------- Konami easter egg ---------- */
-const konami=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let kp=0;
-addEventListener("keydown",e=>{kp=(e.key===konami[kp])?kp+1:(e.key===konami[0]?1:0);if(kp===konami.length){kp=0;setFx("blizzard");toast("Ho ho ho! 🎅 Blizzard mode","good")}});
-
-/* ---------- typing headline ---------- */
-(function typeTitle(){const h=$("title"),full=h.textContent;if(reduce)return;h.textContent="";const c=document.createElement("span");c.className="caret";h.appendChild(c);let i=0;
-const tn=document.createTextNode("");h.insertBefore(tn,c);
-const iv=setInterval(()=>{tn.nodeValue=full.slice(0,++i);if(i>=full.length){clearInterval(iv);setTimeout(()=>c.remove(),1800)}},45)})();
-
-/* ---------- animated counter ---------- */
-let shown=null;
-function animateCount(to){
-  const first=shown===null,from=first?0:shown;shown=to;countLabel.textContent=to===1?"registration":"registrations";
-  if(reduce||from===to){countNum.textContent=to;return}
-  if(!first){countEl.classList.remove("tick");void countEl.offsetWidth;countEl.classList.add("tick")}
-  const t0=performance.now(),dur=first?900:600;
-  (function step(t){const k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,3);countNum.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(t0);
-}
-
-/* ---------- live validation ---------- */
-function formatMatric(raw,deleting){
-  let v=raw.toUpperCase().replace(/[^0-9A-Z\/]/g,"").replace(/\/+/g,"/");
-  if(!deleting){
-    v=v.replace(/^(\d{4})(?=\d)/,"$1/");
-    v=v.replace(/^(\d{4}\/)(\d{1,2})(\d{6})([A-Z]+)$/,"$1$2/$3$4");
-  }
-  return v.slice(0,20);
-}
-function matricClean(){return matricEl.value.trim().toUpperCase().replace(/\s+/g,"")}
-function updateUI(){
-  const n=nameEl.value.trim().replace(/\s+/g," "),nameOk=n.length>=3,m=matricClean(),matricOk=matricRe.test(m);
-  nameCount.textContent=nameEl.value.length+"/90";
-  nameTick.classList.toggle("on",nameOk);matricTick.classList.toggle("on",matricOk);
-  nameEl.classList.toggle("valid",nameOk);nameEl.classList.toggle("invalid",!!nameEl.value&&!nameOk);
-  matricEl.classList.toggle("valid",matricOk);matricEl.classList.toggle("invalid",!!m&&!matricOk&&m.length>=14);
-  matricStatus.className="status";
-  if(!m)matricStatus.textContent="Format: 2026/1/000000CS. Slashes are added for you.";
-  else if(matricOk){matricStatus.textContent="✓ Looks good";matricStatus.classList.add("ok")}
-  else if(m.length>=14){matricStatus.textContent="Doesn't match 2026/1/000000CS yet";matricStatus.classList.add("bad")}
-  else matricStatus.textContent="Keep typing… format: 2026/1/000000CS";
-  bar.style.width=((nameOk?50:0)+(matricOk?50:0))+"%";
-}
-nameEl.addEventListener("input",updateUI);
-matricEl.addEventListener("input",e=>{const del=(e.inputType||"").startsWith("delete"),f=formatMatric(matricEl.value,del);if(f!==matricEl.value){matricEl.value=f;matricEl.setSelectionRange(f.length,f.length)}updateUI()});
-
-/* ---------- 3D tilt (mouse only) ---------- */
-if(!reduce){
-  panel.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=panel.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;panel.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*5).toFixed(2)}deg)`});
-  panel.addEventListener("pointerleave",()=>{panel.style.transform=""});
-}
-
-/* ---------- button ripple ---------- */
-btn.addEventListener("pointerdown",e=>{if(btn.disabled)return;const r=btn.getBoundingClientRect(),s=documenith the department.</p></section>
-<section class="panel reveal d2" id="panel"><div class="progress"><i id="bar"></i></div>
-<div class="panel-head"><h2>Register your details</h2><span class="count" id="count"><span id="countNum">Loading total…</span><span id="countLabel"></span></span></div>
-<form id="studentForm" novalidate>
-<label for="studentName">Full name <span class="meta"><span id="nameCount">0/90</span><span class="tickmark" id="nameTick">✓</span></span></label>
-<input id="studentName" type="text" maxlength="90" autocomplete="name" placeholder="Enter your full name" required>
-<label for="matric">Matriculation number <span class="meta"><span class="tickmark" id="matricTick">✓</span></span></label>
-<input id="matric" type="text" maxlength="20" autocapitalize="characters" autocomplete="off" inputmode="text" placeholder="e.g. 2026/1/000000CS" title="Format: YYYY/N/NNNNNNCS" required>
-<p class="status" id="matricStatus">Format: 2026/1/000000CS. Slashes are added for you.</p>
-<p class="hint">Check your details carefully before submitting. Each matriculation number can be registered only once.</p>
-<button class="primary" id="submitBtn" type="submit" disabled>Submit registration 🎁</button>
-</form><div class="notice" id="notice" role="status" aria-live="polite"></div>
-<div class="privacy"><strong>Privacy notice:</strong> The complete student register is private and is not displayed on this page. Only the total number of successful registrations is shown. Your details are accessible only to the authorized administrator.</div>
-<p class="hint" id="connection"><span class="live off" id="liveDot"></span><span id="connText">Connecting to registration service…</span></p></section>
-<footer class="reveal d3">Cybersecurity Department · Private student registration<br>🎅 Merry Christmas &amp; Happy New Year from all of us ❄️</footer>
-<div class="reveal d4" style="text-align:center;margin:0 0 28px;font-size:12px;color:#7188a4;letter-spacing:.5px">
-  Built by <a href="https://ln.run/Cgu98" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700">Michael Web™</a>
-</div></main>
-<div id="toasts"></div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getDatabase,ref,set,runTransaction,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyAF7q176rxAoCFqhH0Djquhu0MphaUMLyQ",
-  authDomain: "pos-store-29e58.firebaseapp.com",
-  databaseURL: "https://pos-store-29e58-default-rtdb.firebaseio.com",
-  projectId: "pos-store-29e58",
-  storageBucket: "pos-store-29e58.firebasestorage.app",
-  messagingSenderId: "494046387333",
-  appId: "1:494046387333:web:44ef67eeac8e40e4f19dec"
-};
-const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app);
-const $=id=>document.getElementById(id);
-const form=$("studentForm"),nameEl=$("studentName"),matricEl=$("matric"),btn=$("submitBtn"),notice=$("notice"),countEl=$("count"),countNum=$("countNum"),countLabel=$("countLabel"),connText=$("connText"),liveDot=$("liveDot"),panel=$("panel"),bar=$("bar"),matricStatus=$("matricStatus"),nameCount=$("nameCount"),nameTick=$("nameTick"),matricTick=$("matricTick");
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let ready=false;
-const matricRe=/^\d{4}\/\d{1,2}\/\d{6}[A-Z]{2}$/;
-
-/* ---------- helpers ---------- */
-function keyFor(v){return v.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"-").replace(/-+/g,"-")}
-function toast(text,type=""){const t=document.createElement("div");t.className="toast "+type;t.textContent=text;$("toasts").appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),320)},3800)}
-function shake(){form.classList.remove("shake");void form.offsetWidth;form.classList.add("shake")}
-function msg(t,bad=false){notice.textContent=t;notice.style.color=bad?"var(--danger)":"var(--accent)";toast(t,bad?"bad":"good");if(bad)shake()}
-function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
-
-/* ---------- theme ---------- */
-const themeBtn=$("themeBtn");
-function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="dark"?"☾":"☀";document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#0a1a14":"#f4f8fc";store("xmas_theme",t);readColors()}
-themeBtn.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-
-/* ---------- snow background: snow / blizzard / off ---------- */
-const bg=$("bgfx"),bctx=bg.getContext("2d"),fxOrder=["snow","blizzard","off"],fxIcons={snow:"❄",blizzard:"❅",off:"○"};
-let W=0,H=0,dpr=Math.min(devicePixelRatio||1,1.5),fx=load("xmas_fx"),colFlake="#ffffff",flakes=[],ptr={x:-999,y:-999},raf=0;
-if(!fxOrder.includes(fx))fx="snow";
-function readColors(){colFlake=getComputedStyle(document.documentElement).getPropertyValue("--flake").trim()||"#fff"}
-function makeFlakes(){const base=W<600?70:140,n=fx==="blizzard"?base*2:base;flakes=Array.from({length:n},()=>{const r=Math.random()*2.8+.8;return{x:Math.random()*W,y:Math.random()*H,r,vy:.5+r*.45,ph:Math.random()*6.28}})}
-function resize(){W=innerWidth;H=innerHeight;bg.width=W*dpr;bg.height=H*dpr;bctx.setTransform(dpr,0,0,dpr,0,0);makeFlakes()}
-addEventListener("resize",resize);
-addEventListener("pointermove",e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
-function drawSnow(t){bctx.clearRect(0,0,W,H);const storm=fx==="blizzard",wind=storm?1.6:0,sp=storm?1.9:1;bctx.fillStyle=colFlake;
-for(const f of flakes){f.y+=f.vy*sp;f.x+=Math.sin(t/1100+f.ph)*.45+wind;
-const dx=f.x-ptr.x,dy=f.y-ptr.y,d=Math.hypot(dx,dy);if(d<110&&d>0)f.x+=dx/d*2;
-if(f.y>H+5){f.y=-5;f.x=Math.random()*W}if(f.x>W+5)f.x=-5;if(f.x<-5)f.x=W+5;
-bctx.globalAlpha=Math.min(1,.35+f.r*.2);bctx.beginPath();bctx.arc(f.x,f.y,f.r,0,6.283);bctx.fill()}
-bctx.globalAlpha=1}
-function loop(t){raf=requestAnimationFrame(loop);if(document.hidden)return;drawSnow(t)}
-const fxBtn=$("fxBtn");
-function setFx(m){fx=m;store("xmas_fx",m);fxBtn.textContent=fxIcons[m];cancelAnimationFrame(raf);bctx.clearRect(0,0,W,H);readColors();makeFlakes();if(m!=="off"&&!reduce)raf=requestAnimationFrame(loop)}
-fxBtn.addEventListener("click",()=>{const m=fxOrder[(fxOrder.indexOf(fx)+1)%3];setFx(m);toast(m==="off"?"Snow off":"Weather: "+m+" ❄️")});
-
-/* ---------- twinkling string lights ---------- */
-(function lights(){const box=$("lights"),cols=["#ff4d5e","#ffd166","#4ade80","#74c0fc","#ff8fe3"];const n=Math.ceil(innerWidth/34);for(let i=0;i<n;i++){const b=document.createElement("i");b.style.setProperty("--c",cols[i%cols.length]);b.style.animationDelay=(i%7)*.22+"s";box.appendChild(b)}})();
-
-/* ---------- Konami easter egg ---------- */
-const konami=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let kp=0;
-addEventListener("keydown",e=>{kp=(e.key===konami[kp])?kp+1:(e.key===konami[0]?1:0);if(kp===konami.length){kp=0;setFx("blizzard");toast("Ho ho ho! 🎅 Blizzard mode","good")}});
-
-/* ---------- typing headline ---------- */
-(function typeTitle(){const h=$("title"),full=h.textContent;if(reduce)return;h.textContent="";const c=document.createElement("span");c.className="caret";h.appendChild(c);let i=0;
-const tn=document.createTextNode("");h.insertBefore(tn,c);
-const iv=setInterval(()=>{tn.nodeValue=full.slice(0,++i);if(i>=full.length){clearInterval(iv);setTimeout(()=>c.remove(),1800)}},45)})();
-
-/* ---------- animated counter ---------- */
-let shown=null;
-function animateCount(to){
-  const first=shown===null,from=first?0:shown;shown=to;countLabel.textContent=to===1?"registration":"registrations";
-  if(reduce||from===to){countNum.textContent=to;return}
-  if(!first){countEl.classList.remove("tick");void countEl.offsetWidth;countEl.classList.add("tick")}
-  const t0=performance.now(),dur=first?900:600;
-  (function step(t){const k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,3);countNum.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(t0);
-}
-
-/* ---------- live validation ---------- */
-function formatMatric(raw,deleting){
-  let v=raw.toUpperCase().replace(/[^0-9A-Z\/]/g,"").replace(/\/+/g,"/");
-  if(!deleting){
-    v=v.replace(/^(\d{4})(?=\d)/,"$1/");
-    v=v.replace(/^(\d{4}\/)(\d{1,2})(\d{6})([A-Z]+)$/,"$1$2/$3$4");
-  }
-  return v.slice(0,20);
-}
-function matricClean(){return matricEl.value.trim().toUpperCase().replace(/\s+/g,"")}
-function updateUI(){
-  const n=nameEl.value.trim().replace(/\s+/g," "),nameOk=n.length>=3,m=matricClean(),matricOk=matricRe.test(m);
-  nameCount.textContent=nameEl.value.length+"/90";
-  nameTick.classList.toggle("on",nameOk);matricTick.classList.toggle("on",matricOk);
-  nameEl.classList.toggle("valid",nameOk);nameEl.classList.toggle("invalid",!!nameEl.value&&!nameOk);
-  matricEl.classList.toggle("valid",matricOk);matricEl.classList.toggle("invalid",!!m&&!matricOk&&m.length>=14);
-  matricStatus.className="status";
-  if(!m)matricStatus.textContent="Format: 2026/1/000000CS. Slashes are added for you.";
-  else if(matricOk){matricStatus.textContent="✓ Looks good";matricStatus.classList.add("ok")}
-  else if(m.length>=14){matricStatus.textContent="Doesn't match 2026/1/000000CS yet";matricStatus.classList.add("bad")}
-  else matricStatus.textContent="Keep typing… format: 2026/1/000000CS";
-  bar.style.width=((nameOk?50:0)+(matricOk?50:0))+"%";
-}
-nameEl.addEventListener("input",updateUI);
-matricEl.addEventListener("input",e=>{const del=(e.inputType||"").startsWith("delete"),f=formatMatric(matricEl.value,del);if(f!==matricEl.value){matricEl.value=f;matricEl.setSelectionRange(f.length,f.length)}updateUI()});
-
-/* ---------- 3D tilt (mouse only) ---------- */
-if(!reduce){
-  panel.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=panel.getBoundingClientRect(),x=(e.clientX-0000CS. Slashes are added for you.</p>
-<p class="hint">Check your details carefully before submitting. Each matriculation number can be registered only once.</p>
-<button class="primary" id="submitBtn" type="submit" disabled>Submit registration</button>
-</form><div class="notice" id="notice" role="status" aria-live="polite"></div>
-<div class="privacy"><strong>Privacy notice:</strong> The complete student register is private and is not displayed on this page. Only the total number of successful registrations is shown. Your details are accessible only to the authorized administrator.</div>
-<p class="hint" id="connection"><span class="live off" id="liveDot"></span><span id="connText">Connecting to registration service…</span></p></section>
-<footer class="reveal d3">Cybersecurity Department · Private student registration</footer>
-<div class="reveal d4" style="text-align:center;margin:0 0 28px;font-size:12px;color:#7188a4;letter-spacing:.5px">
-  Built by <a href="https://ln.run/Cgu98" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700">Michael Web™</a>
-</div></main>
-<div id="toasts"></div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getDatabase,ref,set,runTransaction,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyAF7q176rxAoCFqhH0Djquhu0MphaUMLyQ",
-  authDomain: "pos-store-29e58.firebaseapp.com",
-  databaseURL: "https://pos-store-29e58-default-rtdb.firebaseio.com",
-  projectId: "pos-store-29e58",
-  storageBucket: "pos-store-29e58.firebasestorage.app",
-  messagingSenderId: "494046387333",
-  appId: "1:494046387333:web:44ef67eeac8e40e4f19dec"
-};
-const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app);
-const $=id=>document.getElementById(id);
-const form=$("studentForm"),nameEl=$("studentName"),matricEl=$("matric"),btn=$("submitBtn"),notice=$("notice"),countEl=$("count"),countNum=$("countNum"),countLabel=$("countLabel"),connText=$("connText"),liveDot=$("liveDot"),panel=$("panel"),bar=$("bar"),matricStatus=$("matricStatus"),nameCount=$("nameCount"),nameTick=$("nameTick"),matricTick=$("matricTick");
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let ready=false;
-const matricRe=/^\d{4}\/\d{1,2}\/\d{6}[A-Z]{2}$/;
-
-/* ---------- helpers ---------- */
-function keyFor(v){return v.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"-").replace(/-+/g,"-")}
-function toast(text,type=""){const t=document.createElement("div");t.className="toast "+type;t.textContent=text;$("toasts").appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),320)},3800)}
-function shake(){form.classList.remove("shake");void form.offsetWidth;form.classList.add("shake")}
-function msg(t,bad=false){notice.textContent=t;notice.style.color=bad?"var(--danger)":"var(--accent)";toast(t,bad?"bad":"good");if(bad)shake()}
-function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
-
-/* ---------- theme ---------- */
-const themeBtn=$("themeBtn");
-function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="dark"?"☾":"☀";document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#071426":"#eef4fb";store("theme",t);readColors()}
-themeBtn.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-
-/* ---------- background effects: particles / matrix / off ---------- */
-const bg=$("bgfx"),bctx=bg.getContext("2d");
-let W=0,H=0,dpr=Math.min(devicePixelRatio||1,1.5),fx=load("fx")||"particles",colAcc="#36d6c3",colBg="#071426",parts=[],drops=[],ptr={x:-999,y:-999},raf=0;
-function hexRgb(h){h=h.trim().replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
-function readColors(){const cs=getComputedStyle(document.documentElement);colAcc=cs.getPropertyValue("--accent").trim();colBg=cs.getPropertyValue("--bg").trim();bctx.clearRect(0,0,W,H);if(fx==="matrix"){bctx.fillStyle=colBg;bctx.fillRect(0,0,W,H)}}
-function resize(){W=innerWidth;H=innerHeight;bg.width=W*dpr;bg.height=H*dpr;bctx.setTransform(dpr,0,0,dpr,0,0);const n=W<600?34:68;parts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:Math.random()*1.6+.8}));drops=Array.from({length:Math.ceil(W/16)},()=>Math.random()*H/16)}
-addEventListener("resize",resize);
-addEventListener("pointermove",e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
-function drawParticles(){bctx.clearRect(0,0,W,H);const[r,g,b]=hexRgb(colAcc);
-for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
-const dx=p.x-ptr.x,dy=p.y-ptr.y,d=Math.hypot(dx,dy);if(d<110&&d>0){p.x+=dx/d*1.2;p.y+=dy/d*1.2}
-bctx.beginPath();bctx.arc(p.x,p.y,p.r,0,6.283);bctx.fillStyle=`rgba(${r},${g},${b},.7)`;bctx.fill()}
-for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const a=parts[i],c=parts[j],d=Math.hypot(a.x-c.x,a.y-c.y);if(d<105){bctx.strokeStyle=`rgba(${r},${g},${b},${.22*(1-d/105)})`;bctx.lineWidth=1;bctx.beginPath();bctx.moveTo(a.x,a.y);bctx.lineTo(c.x,c.y);bctx.stroke()}}}
-const glyphs="01<>/{}$#CS";let last=0;
-function drawMatrix(t){if(t-last<55)return;last=t;const[br,bgc,bb]=hexRgb(colBg),[r,g,b]=hexRgb(colAcc);
-bctx.fillStyle=`rgba(${br},${bgc},${bb},.12)`;bctx.fillRect(0,0,W,H);bctx.font="14px monospace";
-for(let i=0;i<drops.length;i++){const ch=glyphs[Math.floor(Math.random()*glyphs.length)];bctx.fillStyle=`rgba(${r},${g},${b},.55)`;bctx.fillText(ch,i*16,drops[i]*16);if(drops[i]*16>H&&Math.random()>.975)drops[i]=0;drops[i]++}}
-function loop(t){raf=requestAnimationFrame(loop);if(document.hidden)return;fx==="particles"?drawParticles():drawMatrix(t)}
-const fxBtn=$("fxBtn"),fxIcons={particles:"✦",matrix:"⌬",off:"○"},fxOrder=["particles","matrix","off"];
-function setFx(m){fx=m;store("fx",m);fxBtn.textContent=fxIcons[m];cancelAnimationFrame(raf);bctx.clearRect(0,0,W,H);readColors();if(m!=="off"&&!reduce)raf=requestAnimationFrame(loop)}
-fxBtn.addEventListener("click",()=>{const m=fxOrder[(fxOrder.indexOf(fx)+1)%3];setFx(m);toast("Background: "+m)});
-
-/* ---------- Konami easter egg ---------- */
-const konami=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let kp=0;
-addEventListener("keydown",e=>{kp=(e.key===konami[kp])?kp+1:(e.key===konami[0]?1:0);if(kp===konami.length){kp=0;setFx("matrix");toast("Hacker mode unlocked 🕶️","good")}});
-
-/* ---------- typing headline ---------- */
-(function typeTitle(){const h=$("title"),full=h.textContent;if(reduce)return;h.textContent="";const c=document.createElement("span");c.className="caret";h.appendChild(c);let i=0;
-const tn=document.createTextNode("");h.insertBefore(tn,c);
-const iv=setInterval(()=>{tn.nodeValue=full.slice(0,++i);if(i>=full.length){clearInterval(iv);setTimeout(()=>c.remove(),1800)}},45)})();
-
-/* ---------- animated counter ---------- */
-let shown=null;
-function animateCount(to){
-  const first=shown===null,from=first?0:shown;shown=to;countLabel.textContent=to===1?"registration":"registrations";
-  if(reduce||from===to){countNum.textContent=to;return}
-  if(!first){countEl.classList.remove("tick");void countEl.offsetWidth;countEl.classList.add("tick")}
-  const t0=performance.now(),dur=first?900:600;
-  (function step(t){const k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,3);countNum.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(t0);
-}
-
-/* ---------- live validation ---------- */
-function formatMatric(raw,deleting){
-  let v=raw.toUpperCase().replace(/[^0-9A-Z\/]/g,"").replace(/\/+/g,"/");
-  if(!deleting){
-    v=v.replace(/^(\d{4})(?=\d)/,"$1/");
-    v=v.replace(/^(\d{4}\/)(\d{1,2})(\d{6})([A-Z]+)$/,"$1$2/$3$4");
-  }
-  return v.slice(0,20);
-}
-function matricClean(){return matricEl.value.trim().toUpperCase().replace(/\s+/g,"")}
-function updateUI(){
-  const n=nameEl.value.trim().replace(/\s+/g," "),nameOk=n.length>=3,m=matricClean(),matricOk=matricRe.test(m);
-  nameCount.textContent=nameEl.value.length+"/90";
-  nameTick.classList.toggle("on",nameOk);matricTick.classList.toggle("on",matricOk);
-  nameEl.classList.toggle("valid",nameOk);nameEl.classList.toggle("invalid",!!nameEl.value&&!nameOk);
-  matricEl.classList.toggle("valid",matricOk);matricEl.classList.toggle("invalid",!!m&&!matricOk&&m.length>=14);
-  matricStatus.className="status";
-  if(!m)matricStatus.textContent="Format: 2026/1/000000CS. Slashes are added for you.";
-  else if(matricOk){matricStatus.textContent="✓ Looks good";matricStatus.classList.add("ok")}
-  else if(m.length>=14){matricStatus.textContent="Doesn't match 2026/1/000000CS yet";matricStatus.classList.add("bad")}
-  else matricStatus.textContent="Keep typing… format: 2026/1/000000CS";
-  bar.style.width=((nameOk?50:0)+(matricOk?50:0))+"%";
-}
-nameEl.addEventListener("input",updateUI);
-matricEl.addEventListener("input",e=>{const del=(e.inputType||"").startsWith("delete"),f=formatMatric(matricEl.value,del);if(f!==matricEl.value){matricEl.value=f;matricEl.setSelectionRange(f.length,f.length)}updateUI()});
-
-/* ---------- 3D tilt (mouse only) ---------- */
-if(!reduce){
-  panel.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=panel.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;panel.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*5).toFixed(2)}deg)`});
-  panel.addEventListener("pointerleave",()=>{panel.style.transform=""});
-}
-
-/* ---------- button ripple ---------- */
-btn.addEventListener("pointerdown",e=>{if(btn.disabled)return;const r=btn.getBoundingClientRect(),s=document.createElement("span");s.className="ripple";const sz=Math.max(r.width,r.height)/2;s.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;btn.appendChild(s);setTimeout(()=>s.remove(),620)});
-
-/* ---------- confetti ---------- */
-const cv=$("confetti"),cctx=cv.getContext("2d");
-function confetti(){
-  if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;
   const cols=[colAcc,"#ffd166","#ef476f","#4ade80","#ffffff","#74c0fc"],ps=Array.from({length:110},()=>({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.62,vx:(Math.random()-.5)*11,vy:-Math.random()*13-4,w:Math.random()*8+4,h:Math.random()*5+3,rot:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)],life:0}));
   (function frame(){cctx.clearRect(0,0,cv.width,cv.height);let alive=0;
     for(const p of ps){p.life++;p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;if(p.y<cv.height+20&&p.life<150){alive++;cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot);cctx.globalAlpha=Math.max(0,1-p.life/150);cctx.fillStyle=p.c;cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cctx.restore()}}
@@ -595,7 +225,18 @@ addEventListener("offline",()=>{setConn(false,"You are offline. Reconnect to reg
 addEventListener("online",()=>{if(ready){setConn(true,"Registration service connected.");toast("Back online","good")}});
 
 /* ---------- Firebase boot (unchanged logic) ---------- */
-async function boot(){try{await signInAnonymously(auth);ready=true;btn.disabled=false;setConn(true,"Registration service connected.");onValue(ref(db,"public_count"),s=>{animateCount(Number(s.val()||0))},()=>{countNum.textContent="Count unavailable";countLabel.textContent=""});}catch(e){setConn(false,"Registration service is not available. Please contact the department.");msg("Firebase setup is incomplete. Ask the administrator to enable Anonymous sign-in and publish the database rules.",true);console.error(e)}}
+async function boot(){
+  const base="https://www.gstatic.com/firebasejs/10.14.1/";
+  try{
+    const [A,D,Au]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-database.js"),import(base+"firebase-auth.js")]);
+    app=A.initializeApp(firebaseConfig);db=D.getDatabase(app);auth=Au.getAuth(app);
+    fb={ref:D.ref,set:D.set,runTransaction:D.runTransaction,onValue:D.onValue,signIn:Au.signInAnonymously};
+  }catch(e){setConn(false,"Could not load the registration service. Check your internet and refresh.");countNum.textContent="Count unavailable";countLabel.textContent="";msg("Could not connect to Firebase. Check your internet connection, then refresh the page.",true);console.error(e);return}
+  try{await fb.signIn(auth)}
+  catch(e){setConn(false,"Registration service is not available. Please contact the department.");msg("Firebase setup is incomplete. Ask the administrator to enable Anonymous sign-in and publish the database rules.",true);console.error(e);return}
+  ready=true;btn.disabled=false;setConn(true,"Registration service connected.");
+  fb.onValue(fb.ref(db,"public_count"),s=>{animateCount(Number(s.val()||0))},()=>{countNum.textContent="Count unavailable";countLabel.textContent=""});
+}
 
 /* ---------- submit (registration logic unchanged) ---------- */
 form.addEventListener("submit",async e=>{e.preventDefault();if(!ready||!auth.currentUser)return msg("Please wait for the registration service to connect.",true);
@@ -603,9 +244,9 @@ const name=nameEl.value.trim().replace(/\s+/g," "),matric=matricClean(),key=keyF
 if(name.length<3)return msg("Enter your full name.",true);
 if(!matricRe.test(matric))return msg("Matriculation number must be in this format: 2026/1/000000CS",true);
 btn.disabled=true;btn.classList.add("loading");
-const studentRef=ref(db,"cybersecurity_students/"+key);
+const studentRef=fb.ref(db,"cybersecurity_students/"+key);
 try{
-  await set(studentRef,{name,matric,createdAt:Date.now()});
+  await fb.set(studentRef,{name,matric,createdAt:Date.now()});
 }catch(err){
   const c=String(err&&err.code||"").toLowerCase(),m=String(err&&err.message||"").toLowerCase();
   if(c.includes("permission")||m.includes("permission_denied")){
@@ -623,7 +264,7 @@ try{
 }
 // Record created: bump the public counter once. Failure here never undoes the registration;
 // the administrator's Sync public count button corrects any drift.
-try{await runTransaction(ref(db,"public_count"),v=>(Number(v)||0)+1);}
+try{await fb.runTransaction(fb.ref(db,"public_count"),v=>(Number(v)||0)+1);}
 catch(counterError){console.warn("Registration saved but count update failed",counterError)}
 form.reset();updateUI();btn.classList.remove("loading");
 msg("Registration submitted successfully. Your details are private.");confetti();btn.disabled=false;
